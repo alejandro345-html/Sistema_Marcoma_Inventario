@@ -1,0 +1,70 @@
+/* =========================================================
+   PALETA GLOBAL DEL SISTEMA MARCOMA
+   Azul pizarra y dorado
+   ========================================================= */
+
+:root {
+  /* Colores principales */
+  --color-primary: #243447;
+  --color-primary-light: #526477;
+  --color-primary-dark: #192635;
+
+  /* Color de acento */
+  --color-accent: #e0a458;
+  --color-accent-hover: #c88d3d;
+
+  /* Fondos */
+  --color-background: #f1f4f7;
+  --color-surface: #ffffff;
+
+  /* Textos */
+  --color-text: #334155;
+  --color-text-secondary: #64748b;
+  --color-text-light: #cbd5e1;
+
+  /* Bordes */
+  --color-border: #e2e8f0;
+
+  /* Estados de activos */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
+  --color-neutral: #64748b;
+
+  /* Tipografía */
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+
+  color: var(--color-text);
+  background-color: var(--color-background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================================
+   CONFIGURACIÓN GENERAL
+   ========================================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+}
