@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -10,7 +9,7 @@ import { Repository } from 'typeorm';
 
 import { Ubicacion } from './entities/ubicacion.entity';
 import { CreateUbicacionDto } from './dto/create-ubicacione.dto';
-import { UpdateUbicacioneDto } from './dto/update-ubicacione.dto';
+import { UpdateUbicacionDto } from './dto/update-ubicacione.dto';
 
 @Injectable()
 export class UbicacionesService {
@@ -19,31 +18,59 @@ export class UbicacionesService {
     private readonly ubicacionRepository: Repository<Ubicacion>,
   ) {}
 
+  // Registrar una ubicación
   async create(dto: CreateUbicacionDto) {
     const ubicacion = this.ubicacionRepository.create(dto);
 
     return await this.ubicacionRepository.save(ubicacion);
   }
 
+  // Listar ubicaciones con cantidad de activos
+  // Listar ubicaciones con cantidad de activos
   async findAll() {
-    return await this.ubicacionRepository.find({
-      order: { id: 'ASC' },
+    const ubicaciones = await this.ubicacionRepository.find({
+      relations: {
+        activos: true,
+      },
+      order: {
+        id: 'ASC',
+      },
+    });
+
+    return ubicaciones.map((ubicacion) => {
+      const { activos, ...datos } = ubicacion;
+
+      return {
+        ...datos,
+        totalActivos: activos?.length ?? 0,
+      };
     });
   }
 
+  // Buscar ubicación por ID
+  // Buscar ubicación por ID
   async findOne(id: number) {
     const ubicacion = await this.ubicacionRepository.findOne({
       where: { id },
+      relations: {
+        activos: true,
+      },
     });
 
     if (!ubicacion) {
       throw new NotFoundException('Ubicación no encontrada');
     }
 
-    return ubicacion;
+    const { activos, ...datos } = ubicacion;
+
+    return {
+      ...datos,
+      totalActivos: activos?.length ?? 0,
+    };
   }
 
-  async update(id: number, dto: UpdateUbicacioneDto) {
+  // Actualizar ubicación
+  async update(id: number, dto: UpdateUbicacionDto) {
     const ubicacion = await this.findOne(id);
 
     Object.assign(ubicacion, dto);
@@ -51,22 +78,32 @@ export class UbicacionesService {
     return await this.ubicacionRepository.save(ubicacion);
   }
 
+  // Eliminar ubicación
+
+  // Eliminar ubicación
   async remove(id: number) {
-    const ubicacion = await this.findOne(id);
+    // Verificar que la ubicación exista
+    await this.findOne(id);
 
-    const cantidadActivos = await this.ubicacionRepository
+    // Contar los activos relacionados
+    const resultado = await this.ubicacionRepository
       .createQueryBuilder('ubicacion')
-      .innerJoin('ubicacion.activos', 'activo')
+      .leftJoin('ubicacion.activos', 'activo')
+      .select('COUNT(activo.id)', 'total')
       .where('ubicacion.id = :id', { id })
-      .getCount();
+      .getRawOne();
 
+    const cantidadActivos = Number(resultado?.total ?? 0);
+
+    // Evitar eliminar ubicaciones que tengan activos asignados
     if (cantidadActivos > 0) {
       throw new ConflictException(
         'No se puede eliminar una ubicación que tiene activos asignados',
       );
     }
 
-    await this.ubicacionRepository.remove(ubicacion);
+    // Eliminar por ID
+    await this.ubicacionRepository.delete(id);
 
     return {
       mensaje: 'Ubicación eliminada correctamente',

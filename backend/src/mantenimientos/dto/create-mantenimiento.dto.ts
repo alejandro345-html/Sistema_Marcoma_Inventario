@@ -9,7 +9,10 @@ import {
 } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
-import { EstadoMantenimiento } from '../entities/mantenimiento.entity';
+import {
+  EstadoMantenimiento,
+  TipoMantenimiento,
+} from '../entities/mantenimiento.entity';
 
 export class CreateMantenimientoDto {
   @ApiProperty({
@@ -50,6 +53,14 @@ export class CreateMantenimientoDto {
   })
   @IsEnum(EstadoMantenimiento)
   estado: EstadoMantenimiento;
+
+  @ApiProperty({
+    description: 'Tipo de mantenimiento',
+    enum: TipoMantenimiento,
+    example: TipoMantenimiento.PREVENTIVO,
+  })
+  @IsEnum(TipoMantenimiento)
+  tipo: TipoMantenimiento;
 
   @ApiProperty({
     description: 'ID del usuario que registra el mantenimiento',

@@ -1,19 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import MainLayout from '../layouts/MainLayout.vue'
-import DashboardView from '../views/DashboardView.vue'
-import PlaceholderView from '../views/PlaceholderView.vue'
-import ActivosView from '../views/ActivosView.vue'
-import MovimientosView from '../views/MovimientosView.vue'
-import BajasView from '@/views/BajasView.vue'
-import ResponsablesView from '@/views/ResponsablesView.vue'
+
+import { useAuthStore } from '@/stores/auth'
+
+import MainLayout from '@/layouts/MainLayout.vue'
+import LoginView from '@/views/LoginView.vue'
+
+import DashboardView from '@/views/DashboardView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
   routes: [
     {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+
+    {
       path: '/',
       component: MainLayout,
+      meta: { requiereAutenticacion: true },
+
       children: [
         {
           path: '',
@@ -23,50 +31,68 @@ const router = createRouter({
         {
           path: 'activos',
           name: 'activos',
-          component: ActivosView,
+          component: () => import('../views/ActivosView.vue'),
         },
         {
-          path: 'categorias',
-          name: 'categorias',
-          component: PlaceholderView,
-          meta: { titulo: 'Categorías' },
+          path: '/categorias',
+          name: 'Categorias',
+          component: () => import('../views/CategoriasView.vue'),
         },
         {
           path: 'ubicaciones',
           name: 'ubicaciones',
-          component: PlaceholderView,
-          meta: { titulo: 'Ubicaciones' },
+          component: () => import('../views/UbicacionesView.vue'),
         },
         {
           path: 'responsables',
           name: 'responsables',
-          component: ResponsablesView,
+          component: () => import('../views/ResponsablesView.vue'),
         },
         {
           path: 'movimientos',
           name: 'movimientos',
-          component: MovimientosView,
+          component: () => import('../views/MovimientosView.vue'),
         },
         {
           path: 'mantenimientos',
           name: 'mantenimientos',
-          component: PlaceholderView,
-          meta: { titulo: 'Mantenimientos' },
+          component: () => import('../views/MantenimientosView.vue'),
         },
         {
           path: 'bajas',
           name: 'bajas',
-          component: BajasView,
+          component: () => import('../views/BajasView.vue'),
         },
         {
           path: 'usuarios',
           name: 'usuarios',
-          component: PlaceholderView,
-          meta: { titulo: 'Usuarios' },
+          component: () => import('../views/UsuariosView.vue'),
         },
       ],
     },
   ],
+})
+
+// Protección de rutas
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore()
+
+  const requiereAutenticacion = to.matched.some((registro) => registro.meta.requiereAutenticacion)
+
+  const sesionValida = await authStore.verificarSesion()
+
+  if (requiereAutenticacion && !sesionValida) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (to.name === 'login' && sesionValida) {
+    return { name: 'dashboard' }
+  }
+
+  return true
 })
 
 export default router

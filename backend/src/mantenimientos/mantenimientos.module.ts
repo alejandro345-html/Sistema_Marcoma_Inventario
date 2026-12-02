@@ -9,13 +9,7 @@ import { MantenimientosService } from './mantenimientos.service';
 import { MantenimientosController } from './mantenimientos.controller';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      Mantenimiento,
-      Activo,
-      Usuario,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Mantenimiento, Activo, Usuario])],
   controllers: [MantenimientosController],
   providers: [MantenimientosService],
   exports: [MantenimientosService],

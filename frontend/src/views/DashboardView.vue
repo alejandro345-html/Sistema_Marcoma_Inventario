@@ -49,7 +49,7 @@ onMounted(() => {
     <!-- Encabezado -->
     <header class="dashboard-header">
       <div>
-        <h1>Dashboard</h1>
+        <h1>Estadistica</h1>
         <p>Resumen general de la gestión de activos fijos.</p>
       </div>
 

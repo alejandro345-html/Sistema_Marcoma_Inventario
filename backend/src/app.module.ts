@@ -11,6 +11,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { MantenimientosModule } from './mantenimientos/mantenimientos.module';
 import { BajasModule } from './bajas/bajas.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { AuthModule } from './auth/auth.module'
 
 @Module({
   imports: [
@@ -50,6 +51,8 @@ import { DashboardModule } from './dashboard/dashboard.module';
     BajasModule,
 
     DashboardModule,
+
+    AuthModule,
   ],
 })
 export class AppModule {}

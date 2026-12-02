@@ -115,4 +115,25 @@ export class UsuariosService {
       mensaje: 'Usuario desactivado correctamente',
     };
   }
+  // Valida las credenciales para iniciar sesión
+  async validarCredenciales(usuario: string, clave: string) {
+    const usuarioEncontrado = await this.usuariosRepository.findOne({
+      where: { usuario },
+    });
+
+    // Verificar que exista y esté activo
+    if (!usuarioEncontrado || !usuarioEncontrado.estado) {
+      return null;
+    }
+
+    // Comparar la contraseña ingresada con el hash almacenado
+    const claveValida = await bcrypt.compare(clave, usuarioEncontrado.clave);
+
+    if (!claveValida) {
+      return null;
+    }
+
+    // Devolver los datos sin incluir la contraseña
+    return this.ocultarClave(usuarioEncontrado);
+  }
 }

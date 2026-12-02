@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
-// Controla la apertura del menú en pantallas pequeñas.
+// Sesión del usuario
+const authStore = useAuthStore()
+const router = useRouter()
+
+// Controla el menú en pantallas pequeñas
 const menuAbierto = ref(false)
 
-// Cierra el menú móvil al seleccionar una opción.
+// Cerrar el menú móvil
 const cerrarMenu = () => {
   menuAbierto.value = false
+}
+
+// Cerrar sesión
+const salir = () => {
+  authStore.cerrarSesion()
+  router.replace('/login')
 }
 </script>
 
@@ -20,7 +31,7 @@ const cerrarMenu = () => {
     <aside class="sidebar" :class="{ 'sidebar-abierto': menuAbierto }">
       <!-- Identidad del sistema -->
       <div class="sidebar-brand">
-        <div class="brand-icon">AF</div>
+        <img src="/public/Logo.ico" alt="Logo de Marcoma" class="brand-logo" />
 
         <div class="brand-text">
           <h2>Marcoma</h2>
@@ -39,7 +50,7 @@ const cerrarMenu = () => {
           @click="cerrarMenu"
         >
           <span class="nav-icon">▦</span>
-          <span>Dashboard</span>
+          <span>Estadistica</span>
         </RouterLink>
 
         <span class="nav-label">ADMINISTRACIÓN</span>
@@ -113,12 +124,19 @@ const cerrarMenu = () => {
         </div>
 
         <div class="topbar-user">
-          <div class="avatar">A</div>
+          <div class="avatar">
+            {{ authStore.usuario?.usuario?.charAt(0).toUpperCase() || 'U' }}
+          </div>
 
           <div class="user-info">
-            <strong>Administrador</strong>
-            <span>Usuario del sistema</span>
+            <strong>{{ authStore.usuario?.usuario }}</strong>
+            <span>{{ authStore.usuario?.rol }}</span>
           </div>
+
+          <button class="btn-cerrar-sesion" type="button" title="Cerrar sesión" @click="salir">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Salir</span>
+          </button>
         </div>
       </header>
 
@@ -162,16 +180,30 @@ const cerrarMenu = () => {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  background: #e0a458;
-  color: #243447;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 16px;
+/* Identidad del sistema */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-text h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.brand-text span {
+  font-size: 11px;
+  color: #aab8c8;
 }
 
 .brand-text h2 {
@@ -396,6 +428,42 @@ const cerrarMenu = () => {
   }
 
   .user-info {
+    display: none;
+  }
+}
+
+.btn-cerrar-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  margin-left: 12px;
+  border: 1px solid #e2e8ef;
+  border-radius: 8px;
+  background: white;
+  color: #a33a32;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-cerrar-sesion:hover {
+  background: #fff1f0;
+  border-color: #f3d1ce;
+}
+
+.btn-cerrar-sesion i {
+  font-size: 16px;
+}
+
+@media (max-width: 500px) {
+  .btn-cerrar-sesion {
+    padding: 9px;
+    margin-left: 0;
+  }
+
+  .btn-cerrar-sesion span {
     display: none;
   }
 }

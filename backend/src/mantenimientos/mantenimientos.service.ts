@@ -2,7 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Mantenimiento } from './entities/mantenimiento.entity';
+import {
+  Mantenimiento,
+} from './entities/mantenimiento.entity';
 import { Activo } from '../activos/entities/activo.entity';
 import { Usuario } from '../usuarios/entities/usuario.entity';
 
@@ -48,6 +50,7 @@ export class MantenimientosService {
 
     const mantenimiento = this.mantenimientosRepository.create({
       descripcion: dto.descripcion,
+      tipo: dto.tipo,
       fecha_mantenimiento: dto.fecha_mantenimiento,
       costo: dto.costo ?? 0,
       estado: dto.estado,
@@ -117,19 +120,6 @@ export class MantenimientosService {
       mantenimiento.activo = activo;
     }
 
-    if (dto.id_usuario !== undefined) {
-      const usuario = await this.usuariosRepository.findOneBy({
-        id: dto.id_usuario,
-        estado: true,
-      });
-
-      if (!usuario) {
-        throw new NotFoundException('Usuario no encontrado o desactivado');
-      }
-
-      mantenimiento.usuario = usuario;
-    }
-
     if (dto.descripcion !== undefined) {
       mantenimiento.descripcion = dto.descripcion;
     }
@@ -145,7 +135,12 @@ export class MantenimientosService {
     if (dto.estado !== undefined) {
       mantenimiento.estado = dto.estado;
     }
+    
+    if (dto.tipo !== undefined) {
+      mantenimiento.tipo = dto.tipo;
+    }
 
     return this.mantenimientosRepository.save(mantenimiento);
   }
+  
 }

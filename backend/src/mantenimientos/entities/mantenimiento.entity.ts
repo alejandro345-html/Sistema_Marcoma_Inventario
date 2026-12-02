@@ -16,6 +16,11 @@ export enum EstadoMantenimiento {
   FINALIZADO = 'Finalizado',
 }
 
+export enum TipoMantenimiento {
+  PREVENTIVO = 'Preventivo',
+  CORRECTIVO = 'Correctivo',
+}
+
 @Entity('mantenimientos')
 export class Mantenimiento {
   @PrimaryGeneratedColumn()
@@ -27,6 +32,13 @@ export class Mantenimiento {
 
   @Column({ type: 'text' })
   descripcion: string;
+
+  @Column({
+    type: 'enum',
+    enum: TipoMantenimiento,
+    default: TipoMantenimiento.PREVENTIVO,
+  })
+  tipo: TipoMantenimiento;
 
   @Column({ type: 'date' })
   fecha_mantenimiento: Date;
